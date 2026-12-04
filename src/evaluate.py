@@ -66,7 +66,7 @@ def main() -> None:
         "positive_rate_test": round(float(y_test.mean()), 4),
     }
     ensure_parent(METRICS_OUT).write_text(
-        json.dumps(metrics, indent=2, ensure_ascii=False), "utf-8"
+        json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", "utf-8"
     )
 
     fpr, tpr, _ = roc_curve(y_test, y_score)
