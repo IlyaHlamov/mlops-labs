@@ -1,0 +1,5 @@
+outs:
+- md5: 6ca990e231d075c21d8ef3745186c586
+  size: 3743958
+  hash: md5
+  path: adult.csv

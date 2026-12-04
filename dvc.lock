@@ -1,0 +1,157 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+    - path: data/raw/adult.csv
+      hash: md5
+      md5: 6ca990e231d075c21d8ef3745186c586
+      size: 3743958
+    - path: src/prepare.py
+      hash: md5
+      md5: 5ec78572f47aa2c603d3968d99995696
+      size: 3913
+    - path: src/schema.py
+      hash: md5
+      md5: 3b06a35b5a71206823fdfe2bf50a407b
+      size: 3454
+    - path: src/utils.py
+      hash: md5
+      md5: bbcb3e0b383a0b944becde973e5f5a55
+      size: 1690
+    params:
+      params.yaml:
+        data:
+          raw: data/raw/adult.csv
+          target: income
+          drop:
+          - fnlwgt
+          - education
+          test_size: 0.2
+          split: random
+        train.seed: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 81d6bd0f5354764db5fd151505a29d36
+      size: 726879
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6fe4c324d9059f4d3991b8878880dcb9
+      size: 2906208
+  featurize:
+    cmd: python -m src.featurize
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 81d6bd0f5354764db5fd151505a29d36
+      size: 726879
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6fe4c324d9059f4d3991b8878880dcb9
+      size: 2906208
+    - path: src/featurize.py
+      hash: md5
+      md5: 15b07432264d626ae9db3c81cf130124
+      size: 5159
+    - path: src/utils.py
+      hash: md5
+      md5: bbcb3e0b383a0b944becde973e5f5a55
+      size: 1690
+    params:
+      params.yaml:
+        data.drop:
+        - fnlwgt
+        - education
+        data.target: income
+        featurize:
+          categorical:
+          - workclass
+          - marital_status
+          - occupation
+          - relationship
+          - race
+          - sex
+          - native_country
+          min_category_freq: 0.005
+    outs:
+    - path: data/features/test.csv
+      hash: md5
+      md5: cd48f7fd051ec20346ab60cb1283a1f9
+      size: 1603968
+    - path: data/features/train.csv
+      hash: md5
+      md5: 009e9262e409217721b39935ea463c85
+      size: 6411319
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/features/train.csv
+      hash: md5
+      md5: 009e9262e409217721b39935ea463c85
+      size: 6411319
+    - path: src/tracking.py
+      hash: md5
+      md5: 85f91e226ca9e1fc212ab2b71696ac77
+      size: 1543
+    - path: src/train.py
+      hash: md5
+      md5: 97c7200a80fe6bd3d1834aee531b2f4a
+      size: 3973
+    - path: src/utils.py
+      hash: md5
+      md5: bbcb3e0b383a0b944becde973e5f5a55
+      size: 1690
+    params:
+      params.yaml:
+        train:
+          model: gradient_boosting
+          n_estimators: 400
+          max_depth: 6
+          min_samples_leaf: 20
+          learning_rate: 0.06
+          l2_regularization: 1.0
+          C: 1.0
+          seed: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 940d51fa92c83ef30abaa28a5c576639
+      size: 1224820
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/features/test.csv
+      hash: md5
+      md5: cd48f7fd051ec20346ab60cb1283a1f9
+      size: 1603968
+    - path: models/model.joblib
+      hash: md5
+      md5: 940d51fa92c83ef30abaa28a5c576639
+      size: 1224820
+    - path: src/evaluate.py
+      hash: md5
+      md5: 087bf00964fcab1057765abe65b43d06
+      size: 3122
+    - path: src/tracking.py
+      hash: md5
+      md5: 85f91e226ca9e1fc212ab2b71696ac77
+      size: 1543
+    - path: src/utils.py
+      hash: md5
+      md5: bbcb3e0b383a0b944becde973e5f5a55
+      size: 1690
+    params:
+      params.yaml:
+        evaluate:
+          min_roc_auc: 0.85
+          threshold: 0.5
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: e725e3c63188129a0979b335734c8ecc
+      size: 204
+    - path: reports/plots/roc_curve.csv
+      hash: md5
+      md5: 578b00375d4ea1b8b238af8e998ee468
+      size: 56156
