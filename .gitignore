@@ -1,0 +1,29 @@
+# Данные: исходный архив и срезы DVC в Git не попадают
+data/external/
+data/raw/*.csv
+data/processed/
+data/features/
+
+# Артефакты моделей
+models/*.joblib
+
+# DVC: ключи доступа хранятся только здесь и не коммитятся
+.dvc/config.local
+.dvc/tmp/
+.dvc/cache/
+
+# Окружение
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+requirements.lock.txt
+
+# Секреты
+.env
+*.pem
