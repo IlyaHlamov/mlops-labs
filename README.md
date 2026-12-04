@@ -93,16 +93,30 @@ python scripts/download_data.py      # скачивает архив UCI и пи
 | v1 | клиенты 17–45 лет включительно | 34 298 | md5 `6ca990e2…`, 3,74 МБ | `data-v1` |
 | v2 | все клиенты 17–90 лет | 48 842 | md5 `761b350b…`, 5,33 МБ | `data-v2` |
 
-Хранилище — DagsHub (S3-совместимое). Адрес прописан в `.dvc/config` и
-коммитится, ключи доступа — только в `.dvc/config.local`, который с самого начала
-перечислен в `.gitignore`:
+Хранилище — S3-совместимый сервис **Backblaze B2** (бесплатные 10 ГБ).
+Методические указания предлагают DagsHub; на момент выполнения работы регистрация
+там была недоступна, поэтому взято другое S3-совместимое хранилище. Для DVC
+разницы нет: протокол тот же, команды те же, меняется только адрес в
+`.dvc/config`. Адрес хранилища коммитится, ключи доступа — только в
+`.dvc/config.local`, который с самого начала перечислен в `.gitignore`:
 
 ```bash
-dvc remote add -d origin s3://dvc
-dvc remote modify origin endpointurl https://dagshub.com/<логин>/mlops-labs.s3
-dvc remote modify --local origin access_key_id     $DAGSHUB_TOKEN
-dvc remote modify --local origin secret_access_key $DAGSHUB_TOKEN
+python scripts/setup_remote.py      # читает DVC_S3_* из окружения
 ```
+
+Скрипт выполняет ровно то же, что делается руками, и подходит для любого
+S3-совместимого сервиса (B2, DagsHub, Cloudflare R2, MinIO):
+
+```bash
+dvc remote add -d origin s3://RepoToken
+dvc remote modify origin endpointurl https://s3.us-east-005.backblazeb2.com
+dvc remote modify origin region us-east-005
+dvc remote modify --local origin access_key_id     $B2_KEY_ID
+dvc remote modify --local origin secret_access_key $B2_APP_KEY
+```
+
+Бакет закрыт на запись и чтение: ключи есть только у автора (и передаются
+преподавателю вместе с работой), в Git они не попадают.
 
 Метафайл, который уходит в Git вместо самих данных:
 
@@ -163,14 +177,19 @@ outs:
 С чистого клона, в новом сеансе Colab (проверка на защите):
 
 ```bash
-git clone https://github.com/<логин>/mlops-labs.git && cd mlops-labs
+git clone https://github.com/IlyaHlamov/mlops-labs.git && cd mlops-labs
 pip install -q uv
 uv export --frozen --no-hashes --no-emit-project -o requirements.lock.txt
 pip install -q -r requirements.lock.txt
-dvc pull          # забирает данные из хранилища DagsHub по метафайлам
+dvc remote modify --local origin access_key_id     $B2_KEY_ID      # ключи автора
+dvc remote modify --local origin secret_access_key $B2_APP_KEY
+dvc pull          # забирает данные из хранилища B2 по метафайлам
 dvc repro         # должно напечатать «Data and pipelines are up to date.»
 cat reports/metrics.json
 ```
+
+Проверено на чистом клоне: `dvc pull` забирает 6 объектов, `dvc repro` после
+него печатает `Data and pipelines are up to date.` и даёт ROC-AUC 0,9341.
 
 Порядок фиксации версии: `dvc push` всегда раньше `git push`, иначе в репозитории
 появится метафайл, под который в хранилище ещё нет данных.
@@ -337,6 +356,6 @@ Actions, MLflow и мониторинг дрейфа на потоке клие�
 
 1. DVC : документация / Iterative. — URL: https://dvc.org/doc (дата обращения: 04.12.2026).
 2. uv : документация / Astral. — URL: https://docs.astral.sh/uv (дата обращения: 04.12.2026).
-3. DagsHub Docs. — URL: https://dagshub.com/docs (дата обращения: 04.12.2026).
+3. Backblaze B2 + S3 API : документация. — URL: https://www.backblaze.com/docs/cloud-storage-s3-compatible-api (дата обращения: 04.12.2026).
 4. Kohavi R. Scaling Up the Accuracy of Naive-Bayes Classifiers: a Decision-Tree Hybrid // Proceedings of the Second International Conference on Knowledge Discovery and Data Mining. — 1996. — P. 202–207.
 5. Huyen C. Designing Machine Learning Systems. — O'Reilly Media, 2022. — Ch. 3–6.
