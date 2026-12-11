@@ -1,3 +1,13 @@
-"""Пакет курса «Технологии MLOps»: этапы пайплайна ЛР1, вариант 3."""
+"""Пакет курса «Технологии MLOps»: этапы пайплайна и реестр моделей."""
 
-__all__ = ["evaluate", "featurize", "ingest", "prepare", "schema", "train", "utils"]
+__all__ = [
+    "evaluate",
+    "featurize",
+    "ingest",
+    "prepare",
+    "registry",
+    "schema",
+    "tracking",
+    "train",
+    "utils",
+]

@@ -7,6 +7,12 @@ data/features/
 # Артефакты моделей
 models/*.joblib
 
+# Служебные файлы трекинга: идентификатор запуска и адрес модели в реестре
+reports/run_id.txt
+reports/model_uri.txt
+mlruns/
+mlflow.db
+
 # DVC: ключи доступа хранятся только здесь и не коммитятся
 .dvc/config.local
 .dvc/tmp/

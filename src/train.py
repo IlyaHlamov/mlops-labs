@@ -84,7 +84,23 @@ def main() -> None:
     x_train = frame.drop(columns=[target])
     y_train = frame[target]
 
-    tracking.start_run(params["mlflow"]["experiment"], dict(train_params))
+    tracking.start_run(
+        params["mlflow"]["experiment"],
+        {
+            "model": train_params["model"],
+            "n_estimators": train_params["n_estimators"],
+            "max_depth": train_params["max_depth"],
+            "min_samples_leaf": train_params["min_samples_leaf"],
+            "learning_rate": train_params["learning_rate"],
+            "l2_regularization": train_params["l2_regularization"],
+            "C": train_params["C"],
+            "seed": train_params["seed"],
+            "split": params["data"]["split"],
+            "target": target,
+            "n_train": len(frame),
+            "n_features": x_train.shape[1],
+        },
+    )
 
     model = make_model(train_params)
     model.fit(x_train, y_train)

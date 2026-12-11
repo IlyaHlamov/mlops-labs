@@ -37,6 +37,9 @@ stages:
       - data/features/train.csv
     params:
       - train
+      - data.target
+      - data.split
+      - mlflow.experiment
     outs:
       - models/model.joblib
 

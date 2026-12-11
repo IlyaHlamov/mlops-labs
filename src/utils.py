@@ -45,3 +45,36 @@ def ensure_parent(path: Path) -> Path:
     """Создаёт каталог для файла, если его нет, и возвращает путь."""
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def patch_params(
+    path: Path | str, section: str, values: dict[str, object]
+) -> dict[str, Any]:
+    """Меняет значения ключей одной секции params.yaml.
+
+    Файл правится построчно, а не перезаписывается через yaml.safe_dump: так
+    сохраняются комментарии и порядок ключей — params.yaml остаётся читаемым
+    документом, а не машинным дампом.
+    """
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    inside = False
+    changed: dict[str, Any] = {}
+
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if line[:1] not in (" ", "\t") and stripped.endswith(":"):
+            inside = stripped[:-1] == section
+        elif inside and stripped and not stripped.startswith("#") and ":" in stripped:
+            key = stripped.split(":", 1)[0].strip()
+            if key in values:
+                comment = f"  # {line.split('#', 1)[1].strip()}" if "#" in line else ""
+                indent = line[: len(line) - len(line.lstrip())]
+                lines[index] = f"{indent}{key}: {values[key]}{comment}\n"
+                changed[key] = values[key]
+
+    path.write_text("".join(lines), encoding="utf-8")
+    missing = set(values) - set(changed)
+    if missing:
+        raise KeyError(f"{path}: в секции {section} нет ключей {sorted(missing)}")
+    return changed
