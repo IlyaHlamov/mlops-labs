@@ -111,7 +111,12 @@ def main() -> None:
                 direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
             )
             study.optimize(objective, n_trials=args.trials, gc_after_trial=True)
-            best = {"value": study.best_value, "params": study.best_params}
+            best = {
+                "value": study.best_value,
+                "params": study.best_params,
+                "trials": len(study.trials),
+                "best_trial": study.best_trial.number,
+            }
             BEST.write_text(
                 json.dumps(best, ensure_ascii=False, indent=2), encoding="utf-8"
             )

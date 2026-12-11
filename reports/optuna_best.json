@@ -6,5 +6,7 @@
     "min_samples_leaf": 7,
     "learning_rate": 0.030640728844077782,
     "l2_regularization": 0.18552161206522047
-  }
+  },
+  "trials": 15,
+  "best_trial": 14
 }
