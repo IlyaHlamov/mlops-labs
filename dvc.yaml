@@ -27,6 +27,7 @@ stages:
     outs:
       - data/features/train.csv
       - data/features/test.csv
+      - data/features/categories.json
 
   train:
     cmd: python -m src.train
@@ -35,6 +36,7 @@ stages:
       - src/tracking.py
       - src/utils.py
       - data/features/train.csv
+      - data/features/categories.json
     params:
       - train
       - data.target

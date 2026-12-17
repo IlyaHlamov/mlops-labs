@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -27,6 +28,7 @@ IN = {
     "test": Path("data/processed/test.csv"),
 }
 OUT = {"train": Path("data/features/train.csv"), "test": Path("data/features/test.csv")}
+CATEGORIES_OUT = Path("data/features/categories.json")
 
 OTHER = "Other"
 
@@ -61,11 +63,16 @@ def encode(features: pd.DataFrame, categories: dict) -> pd.DataFrame:
     dummies = pd.get_dummies(
         mapped[list(categories)], columns=list(categories), dtype=float
     )
-    expected = [
-        f"{column}_{value}"
-        for column, values in categories.items()
-        for value in [*values, OTHER]
-    ]
+    # Список колонок перечисляется явно, чтобы тест получил тот же набор, что
+    # обучение. Дубликаты отсеиваются: значение категории может совпасть
+    # с названием корзины «Other» (так бывает у колонки race), и тогда одна
+    # и та же колонка попала бы в матрицу дважды.
+    expected: list[str] = []
+    for column, values in categories.items():
+        for value in [*values, OTHER]:
+            name = f"{column}_{value}"
+            if name not in expected:
+                expected.append(name)
     dummies = dummies.reindex(columns=expected, fill_value=0.0)
 
     numeric = mapped.drop(columns=list(categories))
@@ -96,6 +103,19 @@ def build(
     return encoded[ordered], categories
 
 
+def save_categories(categories: dict, path: Path = CATEGORIES_OUT) -> Path:
+    """Сохраняет категории, чтобы предсказание кодировало строки как обучение."""
+    ensure_parent(path).write_text(
+        json.dumps(categories, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return path
+
+
+def load_categories(path: Path = CATEGORIES_OUT) -> dict:
+    """Читает категории, зафиксированные на обучающей части."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def main() -> None:
     params = load_params()
     target = params["data"]["target"]
@@ -106,8 +126,11 @@ def main() -> None:
 
     train_frame, categories = build(pd.read_csv(IN["train"]), *feature_params)
     train_frame.to_csv(ensure_parent(OUT["train"]), index=False)
+    save_categories(categories)
     log.info(
-        "train: %d строк, признаков %d", len(train_frame), train_frame.shape[1] - 1
+        "train: %d строк, признаков %d",
+        len(train_frame),
+        train_frame.shape[1] - 1,
     )
 
     test_frame, _ = build(

@@ -20,6 +20,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src import tracking
+from src.featurize import load_categories
 from src.utils import ensure_parent, get_logger, load_params, set_seed
 
 log = get_logger("train")
@@ -109,6 +110,9 @@ def main() -> None:
         "model": model,
         "features": list(x_train.columns),
         "model_name": train_params["model"],
+        # Категории one-hot, зафиксированные на обучающей части: без них
+        # предсказание закодировало бы строку другим набором колонок.
+        "categories": load_categories(),
     }
     joblib.dump(bundle, ensure_parent(MODEL_OUT))
     tracking.log_model(model, list(x_train.columns), x_train.head(50))
