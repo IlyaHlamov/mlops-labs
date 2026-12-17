@@ -643,11 +643,32 @@ POST /predict с age=130 -> 422
 
 Работа шла веткой и pull request:
 
-1. ветка `feature/ci` — схема, тесты, предсказание, интерфейс, workflow; PR
-   прошёл проверки и слит в `main`;
-2. ветка `feature/broken-test` — намеренно сломанный тест: CI красный, слияние
-   заблокировано правилом защиты ветви;
-3. тест починен, CI снова зелёный, PR слит.
+1. ветка `feature/ci` (PR #1) — схема, тесты, предсказание, интерфейс, workflow.
+   CI зелёный: оба задания прошли, метрики ушли в сводку и комментарием в PR.
+2. ветка `feature/broken-test` (PR #2) — добавлен намеренно сломанный тест
+   `tests/test_broken_for_ci.py` (ожидание «схема принимает возраст 130»).
+   Задание `checks` покраснело, `pipeline` пропущено, потому что зависит от него.
+3. правило защиты ветви `protect-main` требует пройти проверки, поэтому слияние
+   отклоняется:
+
+```
+PUT /repos/IlyaHlamov/mlops-labs/pulls/2/merge
+HTTP 405 Method Not Allowed
+
+{
+  "message": "Repository rule violations found\n\n
+   Required status check \"Линтер и тесты\" is failing.\n\n",
+  "status": "405"
+}
+```
+
+4. тест удалён, CI снова зелёный, PR #2 слит.
+
+![PR #1: зелёные проверки и комментарий с метриками](reports/ci/pr_green.png)
+
+![Запуск CI: оба задания зелёные](reports/ci/ci_green.png)
+
+![PR #2: красный CI на намеренно сломанном тесте](reports/ci/ci_red.png)
 
 ### 12.7. Дефект, который нашли тесты
 
