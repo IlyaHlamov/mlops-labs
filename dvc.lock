@@ -13,8 +13,8 @@ stages:
       size: 3938
     - path: src/schema.py
       hash: md5
-      md5: 272e1440262d0d09ade4460ad7c4c4cb
-      size: 3455
+      md5: 6d850d21f21c7284ac4887d77dbea89c
+      size: 8018
     - path: src/utils.py
       hash: md5
       md5: 5357eb510dc921a7742011b1d6e8a1bf
@@ -52,8 +52,8 @@ stages:
       size: 4140984
     - path: src/featurize.py
       hash: md5
-      md5: 0cc96e762b49739234c8598e826968b6
-      size: 5190
+      md5: a7eca5b62c16fd544d38102c00dc3ba3
+      size: 6461
     - path: src/utils.py
       hash: md5
       md5: 5357eb510dc921a7742011b1d6e8a1bf
@@ -75,29 +75,37 @@ stages:
           - native_country
           min_category_freq: 0.005
     outs:
+    - path: data/features/categories.json
+      hash: md5
+      md5: 059f48946d3c289dc1a12cd6a7179aa0
+      size: 1025
     - path: data/features/test.csv
       hash: md5
-      md5: 1b375dbc9017089c59fa7673dcd907dc
-      size: 2284581
+      md5: 449387be8a6c6337512f514a8b6a3fb4
+      size: 2167452
     - path: data/features/train.csv
       hash: md5
-      md5: bfdf18c384905d91e2a6ecb2685b8ba7
-      size: 9134081
+      md5: f31df17d837b07d76974b00a10f59e32
+      size: 8665664
   train:
     cmd: python -m src.train
     deps:
+    - path: data/features/categories.json
+      hash: md5
+      md5: 059f48946d3c289dc1a12cd6a7179aa0
+      size: 1025
     - path: data/features/train.csv
       hash: md5
-      md5: bfdf18c384905d91e2a6ecb2685b8ba7
-      size: 9134081
+      md5: f31df17d837b07d76974b00a10f59e32
+      size: 8665664
     - path: src/tracking.py
       hash: md5
       md5: b80d76f53f9b6fd978d31b6f315fde73
       size: 4769
     - path: src/train.py
       hash: md5
-      md5: 363ba11e5a41afaaae335440b5ec9ea4
-      size: 4571
+      md5: 8fcd98296e3ce535e5a59b65c2eab975
+      size: 4895
     - path: src/utils.py
       hash: md5
       md5: 5357eb510dc921a7742011b1d6e8a1bf
@@ -119,19 +127,19 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 427ebb94ff731eb01d2cdcb0bbc48758
-      size: 2177780
+      md5: 194661225b0a34f07b7bbb6fe59c1df5
+      size: 2178211
   evaluate:
     cmd: python -m src.evaluate
     deps:
     - path: data/features/test.csv
       hash: md5
-      md5: 1b375dbc9017089c59fa7673dcd907dc
-      size: 2284581
+      md5: 449387be8a6c6337512f514a8b6a3fb4
+      size: 2167452
     - path: models/model.joblib
       hash: md5
-      md5: 427ebb94ff731eb01d2cdcb0bbc48758
-      size: 2177780
+      md5: 194661225b0a34f07b7bbb6fe59c1df5
+      size: 2178211
     - path: src/evaluate.py
       hash: md5
       md5: 2fe5c86e756e6165dea7773a3f3be0a7
